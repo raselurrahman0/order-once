@@ -1,2 +1,5 @@
-Django>=4.2,<5.0  # XAMPP ships MariaDB 10.4, which Django 5 rejects
-mysqlclient>=2.2.1
+Django>=4.2,<5.0
+PyMySQL>=1.1
+cryptography
+whitenoise>=6.6,<7
+gunicorn

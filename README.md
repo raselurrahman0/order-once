@@ -66,3 +66,13 @@ To start over, press "Order another pair".
 - There is no login. If someone clears browser storage or uses another device, the server treats it as a new customer. A real shop would tie the key to a user's cart or checkout session.
 - Settings are for local use only (`DEBUG=True`, demo secret key, no CSRF because there are no cookies).
 - A real system would take the price from a product table.
+
+## Reset
+
+"Reset" deletes only the order made by your browser, so you can test again.
+
+## Deploy (Render + TiDB Cloud)
+
+- Build: `cd frontend && npm install && npm run build && cd ../backend && pip install -r requirements.txt && python manage.py migrate`
+- Start: `cd backend && gunicorn config.wsgi --threads 8`
+- Variables: `SECRET_KEY`, `DEBUG=0`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL=1`, `PYTHON_VERSION`

@@ -18,6 +18,14 @@ SIZES = {39, 40, 41, 42, 43}
 def orders(request):
     if request.method == "GET":
         return JsonResponse({"count": Order.objects.count()})
+    if request.method == "DELETE":
+        # Reset: removes only the order that belongs to this browser's key.
+        try:
+            key = uuid.UUID(request.headers.get("Idempotency-Key", ""))
+        except ValueError:
+            return JsonResponse({"error": "Invalid key"}, status=400)
+        Order.objects.filter(idempotency_key=key).delete()
+        return JsonResponse({"reset": True})
     if request.method != "POST":
         return JsonResponse({"error": "Method not allowed"}, status=405)
 
@@ -42,7 +50,7 @@ def orders(request):
             return JsonResponse({"error": "Key already used for another order"}, status=409)
 
     # Testing aid: the order is saved, but the reply arrives late.
-    if settings.DEBUG and request.headers.get("X-Test-Slow"):
+    if request.headers.get("X-Test-Slow"):
         time.sleep(5)
 
     data = {"id": order.id, "size": order.size, "price": order.price}

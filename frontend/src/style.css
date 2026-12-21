@@ -16,3 +16,4 @@ button { width: 100%; padding: 14px; font: inherit; font-weight: 700; border: 0;
 button:disabled { background: #8a9ab5; cursor: wait; }
 button.secondary { background: #e6ecf5; color: #14233b; }
 .error { color: #a4161a; }
+button.reset { margin-top: 8px; background: #fff; color: #a4161a; border: 2px solid #a4161a; }

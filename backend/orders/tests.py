@@ -30,3 +30,10 @@ class OrderTests(TestCase):
         self.assertEqual(self.post("abc").status_code, 400)
         self.assertEqual(self.post(str(uuid.uuid4()), 99).status_code, 400)
         self.assertEqual(Order.objects.count(), 0)
+
+    def test_reset_removes_only_own_order(self):
+        mine, other = str(uuid.uuid4()), str(uuid.uuid4())
+        self.post(mine)
+        self.post(other)
+        self.client.delete("/api/orders", headers={"Idempotency-Key": mine})
+        self.assertEqual([str(o.idempotency_key) for o in Order.objects.all()], [other])

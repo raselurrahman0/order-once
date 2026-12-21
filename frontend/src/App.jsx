@@ -59,6 +59,24 @@ export default function App() {
     }
   }
 
+  async function resetOrder() {
+    if (lock.current || !window.confirm("Delete this order and start again?")) return;
+    lock.current = true;
+    setError("");
+    try {
+      const res = await fetch("/api/orders", {
+        method: "DELETE",
+        headers: { "Idempotency-Key": record.key },
+      });
+      if (!res.ok) throw new Error();
+      save(null);
+    } catch {
+      setError("Reset failed. Please try again.");
+    } finally {
+      lock.current = false;
+    }
+  }
+
   useEffect(() => {
     const pending = read();
     if (pending && !pending.order) placeOrder(); // finish after a refresh
@@ -82,6 +100,8 @@ export default function App() {
           <button className="secondary" onClick={() => { save(null); setError(""); }}>
             Order another pair
           </button>
+          <button className="reset" onClick={resetOrder}>Reset (delete this order)</button>
+          {error && <p className="error" role="alert">{error}</p>}
         </section>
       ) : (
         <>
